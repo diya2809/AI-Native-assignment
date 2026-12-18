@@ -1,5 +1,21 @@
 # Decisions
 
-A running log of the choices I made while building this, why I made them, and what I traded off.
+A running log of the choices I made, why, and what I gave up. Newest at the bottom.
 
-Format: **context → decision → consequences**.
+| Date | Decision | Reason | Trade-off I accepted |
+|---|---|---|---|
+| 2026-12-18 | Scope: depth in editing, sharing and saving. No real-time co-editing. | The brief rewards a small, polished slice over broad, shallow coverage. Real-time sync (CRDTs, presence) alone would eat the whole timebox. | Two people editing at the same moment get a clear conflict notice instead of a live merge. |
+| 2026-12-18 | Next.js 16 (App Router) for both UI and API, in one TypeScript codebase. | One deployable unit, one language, server components read the database directly. | Tied to Next.js conventions, which is fine at this size. |
+| 2026-12-18 | Tiptap 3 (ProseMirror) as the editor, with one shared extension list for the browser editor and the server-side importers. | Mature editing behaviour (lists, undo, shortcuts) for free; a strict schema means an imported file can only produce structure the editor understands. | Document content is ProseMirror JSON, not portable HTML. |
+| 2026-12-18 | Store content as JSON (`jsonb`), never as HTML. | Formatting round-trips exactly, and there is no stored HTML to sanitise on every render, which removes a whole class of XSS. | Export to other formats needs a conversion step. |
+| 2026-12-18 | Validate document JSON on the server against an allowlist of node and mark types, `http(s)`/`mailto` links only, 1 MB cap. | The API must not trust the browser. A crafted request can't save a `javascript:` link or an unknown node. | Adding an editor feature means updating the allowlist too (they sit side by side on purpose). |
+| 2026-12-18 | Postgres everywhere: AWS Amplify's managed Postgres in production, PGlite (Postgres compiled to WASM) locally and in tests. | Reviewers can run `npm install && npm run dev` with no Docker and no account, yet tests run the exact SQL that ships. | Two drivers behind a ~60-line seam in `src/lib/db`. |
+| 2026-12-18 | Plain SQL migrations, no ORM. | Six queries don't need an ORM. The same `.sql` files are applied by Amplify on deploy and by a small local migrator. | No generated query types; I keep row types next to the queries. |
+| 2026-12-18 | All access rules in one module (`src/lib/documents/service.ts`); every function takes the acting user. | One place to read and test permissions. Routes stay thin. | None worth noting. |
+| 2026-12-18 | No access → 404, not 403. | Prevents probing which document ids exist. | A user who lost access sees "not found" rather than "access revoked". |
+| 2026-12-18 | Sharing roles: owner, editor, viewer. Only the owner can share, unshare or delete. | Shows real access logic beyond a boolean, at very low cost. This is my one stretch item. | No "editors can re-share" or link sharing. |
+| 2026-12-18 | Optimistic concurrency on content (`version` column, 409 on a stale save). Titles are last-write-wins. | Without it, two editors silently overwrite each other's work. Titles rarely collide, and checking them would create false conflicts with autosave. | Users must reload on conflict; no automatic merge. |
+| 2026-12-18 | Seeded accounts (Alice, Bob, Carol) with email + password and one-click demo sign-in. Sessions are signed HTTP-only cookies (`jose`), passwords hashed with `node:crypto` scrypt. | Sharing has to be testable in under a minute, and real sign-up and email flows add nothing to what's being evaluated. | No sign-up, password reset or rate limiting on login. |
+| 2026-12-18 | Import `.txt`, `.md` and `.docx` as a new document, max 4 MB. | Turning an existing file into an editable doc is the most useful upload for a docs product. `.docx` goes through mammoth, then a strict HTML allowlist, then the editor schema. | Images and tables in `.docx` are dropped, and the user is told what was dropped. |
+| 2026-12-18 | Deploy on AWS Amplify Gen 3 (Next.js adapter plus managed Postgres). | One platform for hosting and database, HTTPS and a managed firewall by default, no database URL or password to leak (short-lived IAM tokens). Free for reviewers. | The free-plan database pauses after 7 idle days, so a daily keep-warm ping runs from GitHub Actions. |
+| 2026-12-18 | Cache Components (Next 16 default) turned off. | Every page is per-user and dynamic; partial prerendering adds Suspense boundaries for no benefit here. | None for this app. |
