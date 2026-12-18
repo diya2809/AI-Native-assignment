@@ -1,14 +1,10 @@
 import { ALLOWED_MARKS, isSafeHref, type DocNode } from "@/lib/documents/content";
 
 /**
- * Turns whatever a converter produced into a document the editor schema accepts.
- *
- * generateJSON already parses through the ProseMirror schema, but the Markdown parser
- * builds JSON directly from tokens and can emit things the schema would reject: inline
- * text at the top level, an image's alt text where a block belongs, an empty `content: []`,
- * or a `javascript:` link. Rather than trusting either converter, every import goes
- * through this one pass, which keeps only known nodes, marks and attributes, unwraps
- * anything unknown (so its text survives), and drops unsafe links but keeps their text.
+ * The Markdown parser builds JSON straight from tokens and can emit what the schema rejects
+ * (top-level inline text, empty `content: []`, `javascript:` links). Every import goes through
+ * this pass: known nodes, marks and attributes are kept, anything else is unwrapped so its
+ * text survives, and unsafe links lose the link but keep the words.
  */
 
 type Json = { type?: unknown; attrs?: unknown; content?: unknown; marks?: unknown; text?: unknown };

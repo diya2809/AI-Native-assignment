@@ -1,14 +1,9 @@
 /**
- * Builds small, deterministic .docx files for the import tests.
+ * Deterministic .docx files for the import tests, written as hand-made WordprocessingML so
+ * the fixtures are reproducible rather than opaque binaries. Only the parts mammoth reads
+ * are included; styles and numbering make headings and lists come through as real ones.
  *
- * A .docx is just a zip of WordprocessingML parts, so instead of committing opaque
- * binaries produced by some editor I can't reproduce, I write the XML by hand here.
- * Only the parts mammoth actually reads are included: content types, relationships,
- * the main document, styles (so "Heading 1" is recognised) and numbering (so list
- * paragraphs become real bullet/ordered lists).
- *
- * Run `node tests/fixtures/import/build-fixtures.ts` to regenerate the committed
- * sample files next to this script (useful for trying the importer by hand in the UI).
+ * `node tests/fixtures/import/build-fixtures.ts` regenerates the committed sample files.
  */
 import { writeFileSync } from "node:fs";
 import path from "node:path";

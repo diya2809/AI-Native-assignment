@@ -4,12 +4,9 @@ import path from "node:path";
 import { applyMigrations } from "./migrate";
 
 /**
- * A tiny database seam with two implementations:
- *  - production: Amplify's managed Postgres, reached through @aws-amplifygen3/db-js
- *    (short-lived IAM tokens, no DATABASE_URL to leak)
- *  - local dev and tests: PGlite, real Postgres compiled to WASM, so the project runs
- *    with `npm install && npm run dev` and no Docker or cloud account.
- * Both speak the same SQL, and the same migration files build both schemas.
+ * Production uses Amplify's managed Postgres via @aws-amplifygen3/db-js (short-lived IAM
+ * tokens, no DATABASE_URL to leak). Local dev and tests use PGlite, so the app runs with no
+ * Docker or cloud account. The same migration files build both schemas.
  */
 export interface Queryable {
   query<T>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
@@ -21,8 +18,7 @@ export interface Db extends Queryable {
 
 function isAmplifyRuntime() {
   if (process.env.AMPLIFY_DATABASE_HOST) return true;
-  // Running on Amplify without a database host means a misconfigured deployment.
-  // Fail loudly rather than silently falling back to a throwaway local database.
+  // On Amplify without a database host: fail loudly rather than fall back to a throwaway local database.
   if (process.env.AMPLIFY_APP_NAME) throw new Error("AMPLIFY_DATABASE_HOST is not set for this deployment");
   return false;
 }
@@ -60,7 +56,6 @@ async function createAmplifyDb(): Promise<Db> {
   };
 }
 
-/** Creates a PGlite database and applies every migration. `dataDir` "memory://" is used by tests. */
 export async function createPgliteDb(dataDir: string): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
   if (!dataDir.includes("://")) await mkdir(dataDir, { recursive: true });

@@ -11,10 +11,8 @@ import { normalizeDocument } from "./normalize";
 import { hasZipSignature, inspectZip } from "./zip";
 
 /**
- * Converts an uploaded file into editor JSON. The output is always built with the same
- * Tiptap extensions the editor uses, then normalised and validated against the stored
- * content schema, so an import can never produce something the editor (or another
- * user opening a shared document) would choke on or execute.
+ * Imports are built with the editor's own Tiptap extensions, then normalised and validated
+ * against the stored content schema, so an import can't produce content the editor rejects or runs.
  */
 
 export type ImportResult = { title: string; content: DocNode; warnings: string[] };
@@ -44,17 +42,13 @@ export async function convertImport(fileName: string, bytes: Uint8Array): Promis
   };
 }
 
-// ---------------------------------------------------------------------------
-// Plain text and Markdown
-
 function decodeText(bytes: Uint8Array): string {
   // Real text files never contain NUL bytes; binaries (and UTF-16 files) almost always do.
   if (bytes.includes(0)) {
     throw new HttpError(415, "invalid_file", "This doesn't look like a text file. Only UTF-8 .txt and .md files can be imported.");
   }
   try {
-    // `fatal` makes invalid UTF-8 an error instead of silently inserting U+FFFD, and the
-    // decoder strips a leading byte-order mark by default.
+    // `fatal` rejects invalid UTF-8 instead of inserting U+FFFD; a leading BOM is stripped by default.
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
     throw new HttpError(415, "invalid_file", "This file isn't UTF-8 text. Save it as UTF-8 and try again.");
@@ -65,10 +59,7 @@ function convertTextual(format: Exclude<ImportFormat, "docx">, text: string): { 
   return format === "text" ? { content: textToDocument(text), warnings: [] } : markdownToDocument(text);
 }
 
-/**
- * Plain text is never interpreted: blank lines separate paragraphs and single line
- * breaks stay as line breaks, which is how the file looked in a text editor.
- */
+/** Plain text is never interpreted: blank lines split paragraphs, single newlines stay line breaks. */
 export function textToDocument(text: string): DocNode {
   const paragraphs = text
     .replace(/\r\n?/g, "\n")
@@ -94,12 +85,9 @@ const getMarkdownManager = () => (markdownManager ??= new MarkdownManager({ exte
 type MdToken = { type: string; raw: string; text?: string; depth?: number; header?: { text: string }[]; rows?: { text: string }[][] };
 
 /**
- * Markdown goes through @tiptap/markdown so it maps onto exactly the editor's nodes and
- * marks. On the server that parser keeps embedded HTML as literal text (there is no DOM
- * to interpret it with), which is the safe outcome; I only add a warning so it isn't a
- * surprise. Two things the editor can't represent are rewritten before parsing so their
- * content isn't silently lost: headings deeper than H3 become H3, and tables become one
- * paragraph per row.
+ * On the server @tiptap/markdown keeps embedded HTML as literal text (no DOM), which is the
+ * safe outcome, so it only gets a warning. Headings deeper than H3 and tables can't be
+ * represented, so they're rewritten before parsing (H3, one paragraph per row) instead of lost.
  */
 export function markdownToDocument(markdown: string): { content: DocNode; warnings: string[] } {
   const manager = getMarkdownManager();
@@ -139,9 +127,6 @@ export function markdownToDocument(markdown: string): { content: DocNode; warnin
   if (html) warnings.push("HTML tags in the file were imported as plain text, not run.");
   return { content, warnings };
 }
-
-// ---------------------------------------------------------------------------
-// Word (.docx)
 
 const OLE_SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0]; // legacy .doc / other Office binary formats
 
@@ -198,9 +183,8 @@ async function convertDocx(bytes: Uint8Array): Promise<{ content: DocNode; warni
 }
 
 /**
- * Strict allowlist applied to converter HTML before it reaches the editor schema. The
- * schema would already ignore unknown tags, but sanitizing first means event handlers,
- * scripts and dangerous URLs never even reach the HTML parser.
+ * The schema already ignores unknown tags; sanitizing first means event handlers, scripts
+ * and dangerous URLs never reach the HTML parser at all.
  */
 export function sanitizeImportedHtml(html: string): { html: string; tables: number } {
   let tables = 0;
@@ -222,8 +206,6 @@ export function sanitizeImportedHtml(html: string): { html: string; tables: numb
   });
   return { html: clean, tables };
 }
-
-// ---------------------------------------------------------------------------
 
 function pickTitle(fileName: string, format: ImportFormat, content: DocNode): string {
   // A document that opens with a top-level heading is almost always titled by it.

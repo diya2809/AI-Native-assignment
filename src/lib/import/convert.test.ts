@@ -252,7 +252,7 @@ describe("Word (.docx) import", () => {
   });
 
   it("refuses a zip bomb whose headers lie about its size, before mammoth inflates it", async () => {
-    // Both headers claim 1000 bytes; the data really inflates to 65 MB (RT-7 in redteam.md).
+    // Both headers claim 1000 bytes; the data really inflates to 65 MB.
     const bytes = buildRawZip([{ name: "word/document.xml", data: new Uint8Array(65 * 1024 * 1024), declaredSize: 1000 }]);
     expect(bytes.length).toBeLessThan(MAX_IMPORT_BYTES);
     await expectHttpError(convertImport("lying.docx", bytes), 413, /expands/);

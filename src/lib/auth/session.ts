@@ -14,10 +14,7 @@ export type SessionUser = { id: string; email: string; name: string };
 // Anything running on Amplify serves real users: no fallback secret, secure cookies only.
 const isDeployed = () => Boolean(process.env.AMPLIFY_APP_NAME || process.env.AMPLIFY_DATABASE_HOST);
 
-/**
- * Deployed: SESSION_SECRET is mandatory. Locally: a random per-process secret, so no secret
- * ever lives in source code (signing in again after a server restart is the only cost).
- */
+/** Locally a random per-process secret, so none lives in source; the cost is signing in again after a restart. */
 function secretKey(): Uint8Array {
   const secret = process.env.SESSION_SECRET;
   if (secret) {

@@ -1,19 +1,11 @@
 /**
- * A small read-only check of a zip archive, done before handing a .docx to mammoth.
- * mammoth (through JSZip) inflates every part fully into memory, so a 4 MB upload that
- * expands to gigabytes (a zip bomb) could take the server down.
+ * Zip-bomb check run before mammoth, which (through JSZip) inflates every part into memory.
  *
- * The sizes an archive declares can't be trusted: a hand-crafted file can claim each
- * part is 1 KB and still inflate to gigabytes. So the declared sizes are only a cheap
- * first filter, and every entry is then actually inflated, with node:zlib's
- * `maxOutputLength` capping the output at whatever is left of the budget. The check
- * never allocates more than the budget, however the archive lies.
- *
- * Entries are located the same way JSZip locates them (central directory, then the
- * local header at the recorded offset, with sizes from the central directory), so the
- * bytes checked here are the bytes mammoth will read. Taking sizes from the central
- * directory also covers entries written with a data descriptor (flag bit 3), whose
- * local header sizes are zero.
+ * Declared sizes can lie, so they're only a cheap first filter: every entry is actually
+ * inflated with zlib's `maxOutputLength` capped at the remaining budget, so the check never
+ * allocates more than the budget. Entries are located the way JSZip does (central directory,
+ * then the local header at its offset), so the bytes checked are the bytes mammoth reads;
+ * that also covers data-descriptor entries (flag bit 3), whose local header sizes are zero.
  */
 import { inflateRawSync } from "node:zlib";
 
@@ -44,11 +36,7 @@ export type ZipInspection =
 
 type Entry = { name: string; flags: number; method: number; compressed: number; uncompressed: number; localOffset: number };
 
-/**
- * `limits` exists so tests can use a small budget; production code uses the defaults.
- * "unsupported" covers encrypted entries and compression methods other than stored or
- * deflate, neither of which mammoth can read.
- */
+/** "unsupported" means encrypted entries or methods other than stored/deflate, which mammoth can't read. */
 export function inspectZip(bytes: Uint8Array, limits: ZipLimits = DEFAULT_LIMITS): ZipInspection {
   if (!hasZipSignature(bytes)) return { ok: false, reason: "not_zip" };
 
@@ -70,7 +58,7 @@ export function inspectZip(bytes: Uint8Array, limits: ZipLimits = DEFAULT_LIMITS
   // ZIP64 only makes sense for multi-gigabyte archives, which no .docx under 4 MB needs.
   if (dirOffset === ZIP64_MARKER) return { ok: false, reason: "too_large" };
 
-  // Pass 1: read the central directory. Declared sizes are a cheap early "no", never a "yes".
+  // Declared sizes are a cheap early "no", never a "yes".
   const entries: Entry[] = [];
   let offset = dirOffset;
   let declaredTotal = 0;
@@ -98,7 +86,6 @@ export function inspectZip(bytes: Uint8Array, limits: ZipLimits = DEFAULT_LIMITS
     offset = nameEnd + extraLength + commentLength;
   }
 
-  // Pass 2: inflate every entry for real and count what comes out.
   let actualTotal = 0;
   let sizeMismatch = false;
   for (const entry of entries) {
@@ -131,8 +118,7 @@ export function inspectZip(bytes: Uint8Array, limits: ZipLimits = DEFAULT_LIMITS
     }
     actualTotal += produced;
     if (actualTotal > limits.maxUncompressedBytes) return { ok: false, reason: "too_large" };
-    // A size that disagrees with the directory means a damaged (or doctored) archive. Keep
-    // counting first, so a doctored bomb is reported as too large rather than as damaged.
+    // Checked after counting, so a doctored bomb is reported as too large rather than damaged.
     if (produced !== entry.uncompressed) sizeMismatch = true;
   }
   if (sizeMismatch) return { ok: false, reason: "corrupt" };

@@ -21,7 +21,6 @@ export const unauthorized = () => new HttpError(401, "unauthorized", "Please sig
 
 export type ApiErrorBody = { error: { code: string; message: string; details?: unknown } };
 
-/** Wraps a route handler so every failure becomes a consistent JSON error. */
 export function route<Args extends unknown[]>(handler: (...args: Args) => Promise<Response>) {
   return async (...args: Args): Promise<Response> => {
     try {
@@ -61,10 +60,9 @@ export const MAX_JSON_BYTES = 1_100_000;
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 /**
- * CSRF defence for state-changing requests. Browsers send Sec-Fetch-Site on every request;
- * a request another site triggers says "cross-site", so it's refused before any work happens.
- * JSON endpoints additionally require an application/json body (see readJson), which a
- * cross-site HTML form can't produce without a CORS preflight that this API never grants.
+ * CSRF defence: browsers send Sec-Fetch-Site on every request, so a cross-site one is refused
+ * before any work happens. JSON endpoints also require an application/json body (readJson),
+ * which a cross-site form can't send without a CORS preflight this API never grants.
  */
 function assertSameSite(request: Request) {
   if (SAFE_METHODS.has(request.method)) return;

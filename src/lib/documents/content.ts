@@ -1,15 +1,10 @@
 import { z } from "zod";
 
 /**
- * Server-side contract for stored document content (Tiptap/ProseMirror JSON).
- *
- * The browser editor enforces a schema too, but the API never trusts the client. Content is
- * rebuilt from scratch here rather than checked and passed through:
- *  - only node and mark types the editor supports are accepted;
- *  - each type keeps only the attributes it legitimately has (a link keeps only a safe
- *    `href`, so no `style`, `class`, `rel` or `target` games); everything else is dropped;
- *  - size, node count and depth are capped, with depth checked before any recursion so a
- *    deeply nested payload can't exhaust the stack.
+ * The API never trusts client content: it is rebuilt from scratch, not checked and passed
+ * through. Only supported node/mark types and their own attributes survive (a link keeps only
+ * a safe `href`, no `style`/`class`/`target`), and size, node count and depth are capped, with
+ * depth checked before any recursion so a deeply nested payload can't exhaust the stack.
  */
 export const ALLOWED_NODES = new Set([
   "doc",
@@ -48,7 +43,6 @@ class InvalidContent extends Error {}
 
 const ORDERED_LIST_TYPES = new Set(["1", "a", "A", "i", "I"]);
 
-/** Per-type attribute allowlist. Returns only the attributes that type may carry. */
 function cleanNodeAttrs(type: string, attrs: unknown): Attrs | undefined {
   const a = isRecord(attrs) ? attrs : {};
   switch (type) {
@@ -129,7 +123,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
-/** Validates and rebuilds document content. Throws a ZodError (→ 400) with a readable message. */
+/** Throws a ZodError (→ 400) with a readable message. */
 export const documentContentSchema = z.unknown().transform((value, ctx): DocNode => {
   try {
     if (!isRecord(value) || value.type !== "doc") throw new InvalidContent("Content must be a document.");

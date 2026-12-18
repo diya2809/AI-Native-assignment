@@ -23,12 +23,10 @@ test("edit, format, autosave, reload", async ({ page }) => {
   const editor = editorOf(page);
   await editor.click();
 
-  // Heading 2 from the "Text style" select.
   await page.getByLabel("Text style").selectOption("h2");
   await page.keyboard.type("Agenda");
   await page.keyboard.press("Enter");
 
-  // Bold via the toolbar button, then off again before the next line.
   const bold = page.getByRole("button", { name: "Bold" });
   await bold.click();
   await expect(bold).toHaveAttribute("aria-pressed", "true");
@@ -37,7 +35,7 @@ test("edit, format, autosave, reload", async ({ page }) => {
   await page.keyboard.type(" plain text");
   await page.keyboard.press("Enter");
 
-  // Bulleted list via the toolbar button. Wait for the save that carries the last words.
+  // Wait for the save that carries the last words.
   const lastSave = page.waitForResponse(
     (r) => r.request().method() === "PATCH" && (r.request().postData() ?? "").includes("Second bullet"),
   );

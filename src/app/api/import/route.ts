@@ -8,8 +8,7 @@ import { readImportUpload } from "@/lib/import/upload";
 
 /**
  * POST /api/import (multipart, field "file") → 201 { id, title, warnings }
- * Creates a new document owned by the caller from an uploaded .docx, .md or .txt file.
- * The session is checked before the body is read, so anonymous requests are never parsed.
+ * The session is checked before the body is read, so anonymous uploads are never parsed.
  */
 export const POST = route(async (request: Request) => {
   const user = await requireUser();

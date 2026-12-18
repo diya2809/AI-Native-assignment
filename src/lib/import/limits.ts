@@ -18,10 +18,8 @@ const FORMAT_BY_EXTENSION: Record<string, ImportFormat> = {
   txt: "text",
 };
 
-/** Value for the file input's `accept` attribute. */
 export const IMPORT_ACCEPT = ".docx,.md,.markdown,.txt";
 
-/** Shown next to the import button so people know what will work before they try. */
 export const IMPORT_HELP_TEXT = ".docx, .md, .txt · up to 4 MB";
 
 /** Lower-cased extension without the dot, or "" when the name has none. */
