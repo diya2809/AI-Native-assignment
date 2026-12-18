@@ -180,6 +180,7 @@ export async function shareDocument(
 export async function unshareDocument(db: Queryable, userId: string, documentId: string, targetUserId: string) {
   const doc = await getDocument(db, userId, documentId);
   if (!canManageSharing(doc.role)) throw forbidden("Only the owner can change sharing.");
+  if (!UUID_RE.test(targetUserId)) throw new HttpError(404, "user_not_found", "That person doesn't have access.");
   await db.query(`delete from document_shares where document_id = $1 and user_id = $2`, [documentId, targetUserId]);
 }
 

@@ -1,6 +1,7 @@
 import "server-only";
-import { mkdir, readdir, readFile } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
+import { applyMigrations } from "./migrate";
 
 /**
  * A tiny database seam with two implementations:
@@ -18,10 +19,12 @@ export interface Db extends Queryable {
   transaction<T>(fn: (tx: Queryable) => Promise<T>): Promise<T>;
 }
 
-const MIGRATIONS_DIR = path.join(process.cwd(), "migrations");
-
 function isAmplifyRuntime() {
-  return Boolean(process.env.AMPLIFY_DATABASE_HOST);
+  if (process.env.AMPLIFY_DATABASE_HOST) return true;
+  // Running on Amplify without a database host means a misconfigured deployment.
+  // Fail loudly rather than silently falling back to a throwaway local database.
+  if (process.env.AMPLIFY_APP_NAME) throw new Error("AMPLIFY_DATABASE_HOST is not set for this deployment");
+  return false;
 }
 
 async function createAmplifyDb(): Promise<Db> {
@@ -31,6 +34,9 @@ async function createAmplifyDb(): Promise<Db> {
   ]);
   const connector = createDatabaseConnector();
   const pool = new pg.Pool({ ...(await connector.pgConfig()), max: 5 });
+  // An idle connection dropped by the server emits 'error' on the pool; unhandled, it
+  // would crash the process. The pool replaces the connection on the next query.
+  pool.on("error", (error) => console.error("Postgres pool error", error));
   return {
     query: <T>(sql: string, params?: unknown[]) =>
       pool.query(sql, params as unknown[]) as unknown as Promise<{ rows: T[] }>,
@@ -64,28 +70,6 @@ export async function createPgliteDb(dataDir: string): Promise<Db> {
     query: <T>(sql: string, params?: unknown[]) => pglite.query<T>(sql, params),
     transaction: (fn) => pglite.transaction((tx) => fn({ query: (sql, params) => tx.query(sql, params) })),
   };
-}
-
-/**
- * Minimal migrator for PGlite. In production Amplify applies the same files on deploy
- * and records them itself, so this only ever runs locally.
- */
-async function applyMigrations(db: {
-  query<T>(sql: string, params?: unknown[]): Promise<{ rows: T[] }>;
-  exec(sql: string): Promise<unknown>;
-}) {
-  await db.exec(
-    "create table if not exists _local_migrations (name text primary key, applied_at timestamptz not null default now())",
-  );
-  const applied = new Set(
-    (await db.query<{ name: string }>("select name from _local_migrations")).rows.map((r) => r.name),
-  );
-  const files = (await readdir(MIGRATIONS_DIR)).filter((f) => /^\d{14}_.+\.sql$/.test(f)).sort();
-  for (const file of files) {
-    if (applied.has(file)) continue;
-    const sql = await readFile(path.join(MIGRATIONS_DIR, file), "utf8");
-    await db.exec(`begin;\n${sql}\ninsert into _local_migrations (name) values ('${file}');\ncommit;`);
-  }
 }
 
 // One connection per server process; survives Next.js dev hot reloads.

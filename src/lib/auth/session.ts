@@ -10,8 +10,8 @@ const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 export type SessionUser = { id: string; email: string; name: string };
 
-// Deployed on Amplify (the database host is set) means real users: no fallbacks.
-const isDeployed = () => Boolean(process.env.AMPLIFY_DATABASE_HOST);
+// Anything running on Amplify serves real users: no fallback secret, secure cookies only.
+const isDeployed = () => Boolean(process.env.AMPLIFY_APP_NAME || process.env.AMPLIFY_DATABASE_HOST);
 
 function secretKey(): Uint8Array {
   const secret = process.env.SESSION_SECRET;
@@ -66,9 +66,9 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
-/** For pages: redirects to /login when signed out. */
-export async function requirePageUser(): Promise<SessionUser> {
+/** For pages: redirects to /login when signed out, and back to `returnTo` after signing in. */
+export async function requirePageUser(returnTo?: string): Promise<SessionUser> {
   const user = await getCurrentUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(returnTo ? `/login?next=${encodeURIComponent(returnTo)}` : "/login");
   return user;
 }

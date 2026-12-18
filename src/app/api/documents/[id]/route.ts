@@ -32,11 +32,12 @@ export const PATCH = route(async (request: Request, { params }: Ctx) => {
   const body = patchBody.parse(await readJson(request));
   const db = await getDb();
   const result: Record<string, unknown> = {};
-  if (body.title !== undefined) Object.assign(result, await renameDocument(db, user.id, id, body.title));
+  // Content first: if it conflicts (409), the rename hasn't happened yet either.
   if (body.content !== undefined) {
     if (body.baseVersion === undefined) throw new HttpError(400, "invalid_request", "baseVersion is required.");
     Object.assign(result, await saveContent(db, user.id, id, body.content, body.baseVersion));
   }
+  if (body.title !== undefined) Object.assign(result, await renameDocument(db, user.id, id, body.title));
   return NextResponse.json(result);
 });
 
