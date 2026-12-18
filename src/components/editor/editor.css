@@ -1,0 +1,145 @@
+/*
+ * Typography for the document body. Tailwind's preflight resets headings, lists and
+ * blockquotes to unstyled text, so the editor would otherwise show no bullets or
+ * heading sizes at all. Scoped to .doc-prose so nothing else on the page is affected.
+ */
+
+.doc-prose {
+  min-height: 60vh;
+  outline: none;
+  color: #0f172a; /* slate-900 */
+  font-size: 1rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  caret-color: #2563eb; /* blue-600 */
+}
+
+.doc-prose > * + * {
+  margin-top: 0.75em;
+}
+
+.doc-prose h1,
+.doc-prose h2,
+.doc-prose h3 {
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+}
+
+.doc-prose h1 {
+  font-size: 2rem;
+  margin-top: 1.1em;
+}
+
+.doc-prose h2 {
+  font-size: 1.5rem;
+  margin-top: 1em;
+}
+
+.doc-prose h3 {
+  font-size: 1.2rem;
+  margin-top: 0.9em;
+}
+
+.doc-prose > :first-child {
+  margin-top: 0;
+}
+
+.doc-prose ul,
+.doc-prose ol {
+  padding-left: 1.6em;
+}
+
+.doc-prose ul {
+  list-style: disc;
+}
+
+.doc-prose ol {
+  list-style: decimal;
+}
+
+.doc-prose ul ul {
+  list-style: circle;
+}
+
+.doc-prose ul ul ul {
+  list-style: square;
+}
+
+.doc-prose ol ol {
+  list-style: lower-alpha;
+}
+
+.doc-prose li > p {
+  margin: 0;
+}
+
+.doc-prose li + li,
+.doc-prose li > ul,
+.doc-prose li > ol {
+  margin-top: 0.25em;
+}
+
+.doc-prose li::marker {
+  color: #475569; /* slate-600 */
+}
+
+.doc-prose blockquote {
+  border-left: 3px solid #cbd5e1; /* slate-300 */
+  padding-left: 1em;
+  color: #475569;
+}
+
+.doc-prose a {
+  color: #2563eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: text;
+}
+
+.doc-prose code {
+  font-family: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.875em;
+  background: #f1f5f9; /* slate-100 */
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+
+.doc-prose pre {
+  background: #f8fafc; /* slate-50 */
+  border: 1px solid #e2e8f0; /* slate-200 */
+  border-radius: 6px;
+  padding: 0.75em 1em;
+  overflow-x: auto;
+}
+
+.doc-prose pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.875rem;
+}
+
+.doc-prose hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5em 0;
+}
+
+.doc-prose s {
+  color: #64748b; /* slate-500 */
+}
+
+.doc-prose ::selection {
+  background: #bfdbfe; /* blue-200 */
+}
+
+/* Placeholder from @tiptap/extensions: it adds data-placeholder and .is-editor-empty to the empty first block. */
+.doc-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: #94a3b8; /* slate-400 */
+}
