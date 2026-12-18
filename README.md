@@ -4,7 +4,7 @@ A lightweight collaborative document editor: create and format documents, share 
 
 Built by **Diya Shah** · [github.com/diya2809](https://github.com/diya2809)
 
-**Live app:** {{LIVE_URL}}
+**Live app:** https://ajaia-docs.amplify.app
 
 ## Try it in one minute
 
@@ -22,6 +22,16 @@ A quick tour:
 2. Click **Share** and add `carol@ajaia.test` as a **Viewer**.
 3. Open the account menu, choose **Switch account**, and sign in as **Carol**. The document is under **Shared with me**, and it opens read-only.
 4. On the dashboard, click **Import file** and pick a `.docx`, `.md` or `.txt` file (up to 4 MB). Sample files are in [`tests/fixtures/import/`](tests/fixtures/import).
+
+## Screenshots
+
+| Sign in | Dashboard |
+|---|---|
+| ![Sign-in page with one-click demo accounts](docs/screenshots/1-sign-in.png) | ![Dashboard with My documents and Shared with me](docs/screenshots/2-dashboard.png) |
+| **Editor** | **Sharing** |
+| ![Editor with formatting toolbar](docs/screenshots/3-editor.png) | ![Share dialog with roles](docs/screenshots/4-share-dialog.png) |
+| **Viewer (read-only)** | |
+| ![Viewer sees a read-only document](docs/screenshots/5-viewer-read-only.png) | |
 
 ## What it does
 

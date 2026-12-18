@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Live app | {{LIVE_URL}} |
+| Live app | https://ajaia-docs.amplify.app |
 | Walkthrough video | See [`VIDEO_URL.txt`](VIDEO_URL.txt) |
 | Source code | This folder, also at [github.com/diya2809/AI-Native-assignment](https://github.com/diya2809/AI-Native-assignment) |
 
