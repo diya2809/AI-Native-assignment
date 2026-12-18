@@ -1,69 +1,113 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import AppHeader from "@/components/AppHeader";
+import DocumentList, { type DashboardDocument } from "@/components/dashboard/DocumentList";
+import NewDocumentButton from "@/components/dashboard/NewDocumentButton";
+import ImportButton from "@/components/import/ImportButton";
+import { requirePageUser } from "@/lib/auth/session";
+import { getDb } from "@/lib/db";
+import { listDocuments, type DocumentSummary } from "@/lib/documents/service";
 
-export default function Home() {
+export const metadata: Metadata = { title: "Documents" };
+
+const toRow = (doc: DocumentSummary): DashboardDocument => ({
+  id: doc.id,
+  title: doc.title,
+  updatedAt: new Date(doc.updatedAt).toISOString(),
+  ownerName: doc.ownerName,
+  role: doc.role,
+});
+
+export default async function DashboardPage() {
+  const user = await requirePageUser();
+  const { owned, shared } = await listDocuments(await getDb(), user.id);
+  const firstName = user.name.split(" ")[0];
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <AppHeader user={user} />
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Documents</h1>
+            <p className="mt-1 text-sm text-slate-600">
+              Welcome back, {firstName}. Create a document, import a file, or open one shared with you.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-start gap-2">
+            <ImportButton />
+            <NewDocumentButton />
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+        <section aria-labelledby="owned-heading" className="mt-10">
+          <SectionHeading id="owned-heading" title="My documents" count={owned.length}>
+            Documents you own. Only you can share, rename or delete them.
+          </SectionHeading>
+          <DocumentList
+            label="My documents"
+            documents={owned.map(toRow)}
+            empty={
+              <EmptyState title="You haven’t created any documents yet">
+                Start a blank document, or import a .docx, .md or .txt file to keep its headings and lists.
+                <div className="mt-4 flex justify-center">
+                  <NewDocumentButton label="Create your first document" />
+                </div>
+              </EmptyState>
+            }
+          />
+        </section>
+
+        <section aria-labelledby="shared-heading" className="mt-10">
+          <SectionHeading id="shared-heading" title="Shared with me" count={shared.length}>
+            Documents other people own and have shared with you. Your role decides whether you can edit.
+          </SectionHeading>
+          <DocumentList
+            label="Shared with me"
+            documents={shared.map(toRow)}
+            empty={
+              <EmptyState title="Nothing has been shared with you yet">
+                When someone shares a document with {user.email}, it shows up here. To try it, open one of your documents,
+                choose Share and add another demo account, then use Switch account in the menu at the top right.
+              </EmptyState>
+            }
+          />
+        </section>
       </main>
+    </>
+  );
+}
+
+function SectionHeading({
+  id,
+  title,
+  count,
+  children,
+}: {
+  id: string;
+  title: string;
+  count: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="mb-3">
+      <h2 id={id} className="flex items-center gap-2 text-base font-semibold text-slate-900">
+        {title}
+        <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-medium text-slate-600">
+          <span className="sr-only">(</span>
+          {count}
+          <span className="sr-only"> {count === 1 ? "document" : "documents"})</span>
+        </span>
+      </h2>
+      <p className="mt-0.5 text-sm text-slate-500">{children}</p>
+    </div>
+  );
+}
+
+function EmptyState({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
+      <p className="font-medium text-slate-900">{title}</p>
+      <div className="mx-auto mt-1 max-w-md text-sm text-slate-600">{children}</div>
     </div>
   );
 }
