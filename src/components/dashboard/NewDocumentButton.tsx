@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, ApiError, Button } from "@/components/ui";
 
-export default function NewDocumentButton({ label = "New document" }: { label?: string }) {
+export default function NewDocumentButton() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -23,15 +23,12 @@ export default function NewDocumentButton({ label = "New document" }: { label?: 
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-start gap-2">
       <Button variant="primary" onClick={() => void create()} disabled={pending}>
-        <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4">
-          <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        {pending ? "Creating…" : label}
+        {pending ? "Creating…" : "New document"}
       </Button>
       {error && (
-        <p role="alert" className="text-xs text-red-700">
+        <p role="alert" className="max-w-xs text-sm text-danger">
           {error}
         </p>
       )}

@@ -55,7 +55,7 @@ export default function ImportButton() {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-start gap-2">
       <input
         ref={inputRef}
         type="file"
@@ -69,25 +69,14 @@ export default function ImportButton() {
         onClick={() => inputRef.current?.click()}
         disabled={pending}
         aria-describedby={helpId}
-        title={`Import a file as a new document (${IMPORT_HELP_TEXT})`}
       >
-        <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4">
-          <path
-            d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 12v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
         {pending ? "Importing…" : "Import file"}
       </Button>
-      <p id={helpId} className="text-xs text-slate-500">
+      <p id={helpId} className="pl-1 text-xs text-faint">
         {IMPORT_HELP_TEXT}
       </p>
       {error && (
-        <p role="alert" className="max-w-xs text-right text-xs text-red-700">
+        <p role="alert" className="max-w-xs text-sm text-danger">
           {error}
         </p>
       )}

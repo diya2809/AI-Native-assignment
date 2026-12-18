@@ -1,25 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { api, ApiError, Button } from "@/components/ui";
+import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
+import { api, ApiError, Button, inputClass } from "@/components/ui";
 
 const DEMO_PASSWORD = "demo1234";
 
 // These match the seeded users in migrations/; they exist so a reviewer can try sharing in seconds.
 const DEMO_ACCOUNTS = [
-  { name: "Alice Rivera", email: "alice@ajaia.test", hint: "Owns “Q1 launch plan”, shared with Bob" },
-  { name: "Bob Chen", email: "bob@ajaia.test", hint: "Can edit Alice’s doc; shares one with Alice" },
-  { name: "Carol Okafor", email: "carol@ajaia.test", hint: "Nothing shared yet" },
+  { key: "a", name: "Alice Rivera", email: "alice@ajaia.test", hint: "Owns “Q1 launch plan”, shared with Bob" },
+  { key: "b", name: "Bob Chen", email: "bob@ajaia.test", hint: "Can edit Alice’s doc; shares one with Alice" },
+  { key: "c", name: "Carol Okafor", email: "carol@ajaia.test", hint: "Nothing shared yet" },
 ] as const;
 
 export default function LoginForm({ next }: { next: string }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ source: string; message: string } | null>(null);
   // Which button is busy: "form" or a demo email. One request at a time keeps the state honest.
   const [pending, setPending] = useState<string | null>(null);
+  const [emailOpen, setEmailOpen] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const busy = pending !== null;
 
   async function signIn(credentials: { email: string; password: string }, source: string) {
     setPending(source);
@@ -30,106 +33,155 @@ export default function LoginForm({ next }: { next: string }) {
       router.replace(next);
       router.refresh();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn’t reach the server. Check your connection and try again.");
+      const message = err instanceof ApiError ? err.message : "Couldn’t reach the server. Check your connection and try again.";
+      setError({ source, message });
       setPending(null);
     }
   }
+
+  // A, B and C pick a demo account, except while typing in a field. Chrome autofill fires
+  // keydown events with no `key`, hence the fallback.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (busy || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+    const target = event.target as HTMLElement | null;
+    if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
+    const account = DEMO_ACCOUNTS.find((a) => a.key === (event.key ?? "").toLowerCase());
+    if (!account) return;
+    event.preventDefault();
+    void signIn({ email: account.email, password: DEMO_PASSWORD }, account.email);
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (emailOpen) emailRef.current?.focus();
+  }, [emailOpen]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     void signIn({ email, password }, "form");
   }
 
-  const busy = pending !== null;
+  const demoError = error && error.source !== "form" ? error.message : null;
+  const formError = error?.source === "form" ? error.message : null;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
-      <section aria-labelledby="demo-heading" className="border-b border-slate-200 p-6">
-        <h1 id="demo-heading" className="text-lg font-semibold text-slate-900">
-          Sign in with a demo account
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Alice shares a doc with Bob; Carol has nothing shared — use them to test sharing.
-        </p>
-        <ul className="mt-4 space-y-2">
-          {DEMO_ACCOUNTS.map((account) => (
+    <div className="rise-in">
+      <h1 className="font-display text-5xl leading-tight tracking-tight sm:text-6xl">Who’s writing today?</h1>
+
+      <ul className="mt-10 space-y-3" aria-label="Demo accounts">
+        {DEMO_ACCOUNTS.map((account) => {
+          const isPending = pending === account.email;
+          return (
             <li key={account.email}>
               <button
                 type="button"
                 disabled={busy}
+                aria-keyshortcuts={account.key.toUpperCase()}
                 onClick={() => void signIn({ email: account.email, password: DEMO_PASSWORD }, account.email)}
-                className="flex w-full items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-left transition-colors hover:border-blue-300 hover:bg-blue-50/50 disabled:cursor-not-allowed disabled:opacity-60"
+                className={`group flex w-full items-center gap-4 rounded-xl border bg-surface px-4 py-3.5 text-left transition-[background-color,border-color,opacity] duration-200 ease-(--ease-smooth) enabled:hover:border-ink enabled:hover:bg-tint disabled:cursor-not-allowed ${
+                  isPending ? "border-ink bg-tint" : "border-line-strong disabled:opacity-50"
+                }`}
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700"
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-semibold transition-colors duration-200 ${
+                    isPending
+                      ? "border-ink bg-ink text-white"
+                      : "border-line-strong bg-surface text-muted group-enabled:group-hover:border-ink group-enabled:group-hover:bg-ink group-enabled:group-hover:text-white"
+                  }`}
                 >
-                  {account.name
-                    .split(" ")
-                    .map((part) => part[0])
-                    .join("")}
+                  {isPending ? <Spinner /> : account.key.toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-medium text-slate-900">{account.name}</span>
-                  <span className="block truncate text-xs text-slate-500">
-                    {account.email} · {account.hint}
-                  </span>
+                  <span className="block text-[17px] font-medium text-ink">{account.name}</span>
+                  <span className="block truncate text-sm text-muted">{account.hint}</span>
                 </span>
-                <span className="shrink-0 text-sm font-medium text-blue-700">
-                  {pending === account.email ? "Signing in…" : "Sign in"}
-                </span>
+                {isPending && <span className="shrink-0 text-sm text-muted">Signing in…</span>}
               </button>
             </li>
-          ))}
-        </ul>
-        <p className="mt-3 text-xs text-slate-500">
-          Every demo account uses the password <code className="rounded bg-slate-100 px-1 py-0.5 font-mono">{DEMO_PASSWORD}</code>.
-        </p>
-      </section>
+          );
+        })}
+      </ul>
 
-      <form onSubmit={onSubmit} className="space-y-4 p-6" noValidate>
-        <h2 className="text-sm font-semibold text-slate-900">Or sign in with email</h2>
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="username"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "login-error" : undefined}
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-          />
-        </div>
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "login-error" : undefined}
-            className="mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm shadow-xs focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-          />
-        </div>
-        {error && (
-          <p id="login-error" role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
+      <p className="mt-4 text-sm text-faint">
+        Password for all three: <span className="font-mono text-muted">{DEMO_PASSWORD}</span>
+      </p>
+
+      {demoError && (
+        <p role="alert" className="mt-4 text-sm text-danger">
+          {demoError}
+        </p>
+      )}
+
+      <div className="mt-12 border-t border-line pt-8">
+        {!emailOpen ? (
+          <button
+            type="button"
+            onClick={() => setEmailOpen(true)}
+            className="text-[15px] text-muted underline decoration-line-strong underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-ink"
+          >
+            Sign in with email
+          </button>
+        ) : (
+          <form onSubmit={onSubmit} className="rise-in space-y-5" noValidate aria-label="Sign in with email">
+            <div>
+              <label htmlFor="email" className="mb-2 block text-sm font-medium text-ink">
+                Email
+              </label>
+              <input
+                ref={emailRef}
+                id="email"
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={formError ? true : undefined}
+                aria-describedby={formError ? "login-error" : undefined}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="password" className="mb-2 block text-sm font-medium text-ink">
+                Password
+              </label>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                aria-invalid={formError ? true : undefined}
+                aria-describedby={formError ? "login-error" : undefined}
+                className={inputClass}
+              />
+            </div>
+            {formError && (
+              <p id="login-error" role="alert" className="text-sm text-danger">
+                {formError}
+              </p>
+            )}
+            <Button type="submit" variant="primary" disabled={busy} className="w-full">
+              {pending === "form" && <Spinner />}
+              {pending === "form" ? "Signing in…" : "Sign in"}
+            </Button>
+          </form>
         )}
-        <Button type="submit" variant="primary" disabled={busy} className="w-full py-2">
-          {pending === "form" ? "Signing in…" : "Sign in"}
-        </Button>
-      </form>
+      </div>
     </div>
+  );
+}
+
+function Spinner() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" className="h-3.5 w-3.5 animate-spin">
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth="2" />
+      <path d="M14 8a6 6 0 0 0-6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }

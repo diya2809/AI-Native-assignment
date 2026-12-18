@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
-import { LogoMark } from "@/components/AppHeader";
+import { Wordmark } from "@/components/AppHeader";
 import LoginForm from "./LoginForm";
 import { safeNextPath } from "./safe-next";
 
@@ -16,14 +16,15 @@ export default async function LoginPage({
   if (await getCurrentUser()) redirect(next);
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-16">
-      <div className="w-full max-w-md">
-        <div className="mb-6 flex items-center justify-center gap-2 text-slate-900">
-          <LogoMark className="h-8 w-8" />
-          <span className="text-xl font-semibold tracking-tight">DocFlow</span>
+    <div className="flex flex-1 flex-col">
+      <header className="px-6 pt-6 sm:px-10 sm:pt-8">
+        <Wordmark />
+      </header>
+      <main className="flex flex-1 items-center justify-center px-6 pb-24 pt-12 sm:px-10">
+        <div className="w-full max-w-lg">
+          <LoginForm next={next} />
         </div>
-        <LoginForm next={next} />
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

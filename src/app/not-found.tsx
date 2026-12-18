@@ -4,25 +4,20 @@ import Link from "next/link";
 export const metadata: Metadata = { title: "Not found" };
 
 // The API answers "not found" both for missing documents and for ones you can't open, so ids
-// can't be probed. This page keeps that promise and offers the likely fixes for either case.
+// can't be probed. This page keeps that promise by never saying which of the two it is.
 export default function NotFound() {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <p className="text-sm font-medium text-blue-600">404</p>
-        <h1 className="mt-2 text-xl font-semibold text-slate-900">Document not found or you don’t have access</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          It may have been deleted, or it hasn’t been shared with the account you’re signed in as. Ask the owner to share
-          it with you, or sign in as the person it was shared with (Switch account, in the menu on your documents page).
-        </p>
-        <div className="mt-6 flex justify-center">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
-          >
-            Back to documents
-          </Link>
-        </div>
+    <main className="flex flex-1 items-center justify-center px-6 py-24">
+      <div className="rise-in w-full max-w-lg text-center">
+        <h1 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl">
+          Document not found or you don’t have access
+        </h1>
+        <Link
+          href="/"
+          className="mt-10 inline-flex h-10 items-center justify-center rounded-xl bg-ink px-5 text-[15px] font-medium text-white transition-colors duration-200 ease-(--ease-smooth) hover:bg-ink-hover"
+        >
+          Back to documents
+        </Link>
       </div>
     </main>
   );
