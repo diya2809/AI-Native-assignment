@@ -19,7 +19,7 @@ const patchBody = z
   .object({
     title: titleSchema.optional(),
     content: documentContentSchema.optional(),
-    baseVersion: z.number().int().positive().optional(),
+    baseVersion: z.number().int().positive().max(2_147_483_647).optional(),
   })
   .refine((b) => b.title !== undefined || b.content !== undefined, { message: "Nothing to update." })
   .refine((b) => b.content === undefined || b.baseVersion !== undefined, {

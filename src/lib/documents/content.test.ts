@@ -50,3 +50,45 @@ describe("documentContentSchema", () => {
     expect(new Set(Object.keys(schema.marks))).toEqual(ALLOWED_MARKS);
   });
 });
+
+describe("documentContentSchema rebuilds content instead of passing it through", () => {
+  it("keeps only href on links, dropping style, rel, target and class (stored UI-redress)", () => {
+    const hostile = doc({
+      type: "paragraph",
+      content: [
+        text("click", [
+          {
+            type: "link",
+            attrs: { href: "https://evil.test", style: "position:fixed;inset:0", rel: "opener", target: "_blank", class: "x" },
+          },
+        ]),
+      ],
+    });
+    const parsed = documentContentSchema.parse(hostile);
+    expect(parsed.content?.[0].content?.[0].marks).toEqual([{ type: "link", attrs: { href: "https://evil.test" } }]);
+  });
+
+  it("drops unknown attributes on blocks and keeps the ones the editor uses", () => {
+    const parsed = documentContentSchema.parse(
+      doc(
+        { type: "heading", attrs: { level: 2, style: "color:red", onclick: "x" }, content: [text("Title")] },
+        { type: "paragraph", attrs: { class: "evil" }, content: [text("Body", [{ type: "bold", attrs: { style: "x" } }])] },
+      ),
+    );
+    expect(parsed.content?.[0]).toEqual({ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Title" }] });
+    expect(parsed.content?.[1]).toEqual({ type: "paragraph", content: [{ type: "text", text: "Body", marks: [{ type: "bold" }] }] });
+  });
+
+  it("strips NUL characters that Postgres can't store", () => {
+    const parsed = documentContentSchema.parse(doc({ type: "paragraph", content: [text("a\u0000b")] }));
+    expect(parsed.content?.[0].content?.[0].text).toBe("ab");
+  });
+
+  it("rejects absurdly deep nesting without overflowing the stack", () => {
+    let deep: Record<string, unknown> = { type: "paragraph" };
+    for (let i = 0; i < 100_000; i++) deep = { type: "blockquote", content: [deep] };
+    const result = documentContentSchema.safeParse(doc(deep));
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0].message).toMatch(/nested too deeply/);
+  });
+});
