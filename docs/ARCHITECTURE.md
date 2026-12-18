@@ -59,9 +59,9 @@ Dashboard (server component) ─────────────────
 | Link sharing, ownership transfer, editors re-sharing | Not needed to show the access model. | Owner-only sharing with editor/viewer roles. |
 | Pagination, multi-region, scale work | Sized for a team, not thousands of users. | Simple queries with indexes on the access paths. |
 
-## What I'd build next with 2–4 more hours
+## What I'd build next
 
-1. **Version history:** a `document_versions` table written on each save (throttled), with a "restore" action. The `version` column already gives a clean place to hook it.
-2. **Presence indicators:** show who else has the document open, polling a lightweight heartbeat endpoint. Most of the collaboration value without the CRDT cost.
-3. **Export to Markdown and PDF:** the Markdown serializer is already a dependency.
-4. **Tighter security:** a CSP with nonces, folding the access check into the `UPDATE ... WHERE` clause to close the check-then-write gap, and moving tables to a private schema.
+1. **Version history (about 30 minutes):** a `document_versions` table written on each save (throttled), with a "restore" action. The `version` column already gives a clean place to hook it.
+2. **Presence indicators (about 20 minutes):** show who else has the document open, polling a lightweight heartbeat endpoint. Most of the collaboration value without the CRDT cost.
+3. **Export to Markdown and PDF (about 15 minutes):** the Markdown serializer is already a dependency.
+4. **Tighter security (about 20 minutes):** a CSP with nonces, folding the access check into the `UPDATE ... WHERE` clause to close the check-then-write gap, and moving tables to a private schema.

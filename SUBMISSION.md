@@ -6,6 +6,7 @@
 |---|---|
 | Live app | https://ajaia-docs.amplify.app |
 | Walkthrough video | See [`VIDEO_URL.txt`](VIDEO_URL.txt) |
+| Time spent | About 1.5 hours to build and deploy |
 | Source code | This folder, also at [github.com/diya2809/AI-Native-assignment](https://github.com/diya2809/AI-Native-assignment) |
 
 ## Test accounts
@@ -65,9 +66,9 @@ Local setup needs only Node.js 22.12+: `npm install`, then `npm run dev`. No dat
 
 The reasoning for each cut is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#what-i-deliberately-left-out).
 
-## What I'd build next with 2–4 more hours
+## What I'd build next
 
-1. **Version history** with restore, built on the existing `version` column.
-2. **Presence:** who else has this document open, using a lightweight heartbeat.
-3. **Export to Markdown and PDF.**
-4. **Security polish:** a Content Security Policy with nonces, and access checks folded into the write queries.
+1. **Version history** with restore (about 30 minutes), built on the existing `version` column.
+2. **Presence:** who else has this document open, using a lightweight heartbeat (about 20 minutes).
+3. **Export to Markdown and PDF** (about 15 minutes).
+4. **Security polish:** a Content Security Policy with nonces, and access checks folded into the write queries (about 20 minutes).

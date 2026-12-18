@@ -32,7 +32,7 @@ I built DocFlow AI-first, but I kept the decisions and the definition of "done" 
 
 ## Where AI materially sped me up
 
-- **Parallel build.** Four features developed at once against a stable contract turned what would have been a long serial build into a few hours.
+- **Parallel build.** Four features developed at once against a stable contract is how the whole project, from brief to live deploy, took me about 1.5 hours.
 - **Breadth of testing.** The agents wrote 99 unit and integration tests and 3 browser tests. That includes the tedious adversarial cases I'd likely have skipped by hand: hostile `.docx`/Markdown, zip bombs that lie about their size, autosave timing races.
 - **Fast diagnosis.** When something failed on AWS only, the agent read the CloudWatch runtime logs and found the cause in minutes.
 
