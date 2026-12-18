@@ -13,9 +13,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Ajaia Docs", template: "%s · Ajaia Docs" },
+  title: { default: "DocFlow", template: "%s · DocFlow" },
   description: "Write, format, import and share documents with your team.",
-  applicationName: "Ajaia Docs",
+  applicationName: "DocFlow",
   // Every page is behind a sign-in, so there is nothing useful for a search engine to index.
   robots: { index: false, follow: false },
 };

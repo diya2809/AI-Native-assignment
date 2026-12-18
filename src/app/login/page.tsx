@@ -20,7 +20,7 @@ export default async function LoginPage({
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-center gap-2 text-slate-900">
           <LogoMark className="h-8 w-8" />
-          <span className="text-xl font-semibold tracking-tight">Ajaia Docs</span>
+          <span className="text-xl font-semibold tracking-tight">DocFlow</span>
         </div>
         <LoginForm next={next} />
       </div>

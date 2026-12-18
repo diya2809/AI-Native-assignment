@@ -90,7 +90,7 @@ test("sharing: viewer is read-only, a stranger gets not-found", async ({ page })
   await expect(page.getByRole("toolbar", { name: "Formatting" })).toHaveCount(0);
 
   // Carol's dashboard lists it under "Shared with me" with the owner and her role.
-  await page.getByRole("link", { name: "Ajaia Docs home" }).click();
+  await page.getByRole("link", { name: "DocFlow home" }).click();
   const sharedRow = page.getByRole("list", { name: "Shared with me" }).getByRole("listitem").filter({ hasText: TITLE });
   await expect(sharedRow).toContainText("Owned by Alice Rivera");
   await expect(sharedRow).toContainText("Viewer");

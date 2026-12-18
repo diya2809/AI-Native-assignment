@@ -27,9 +27,9 @@ export default function AppHeader({ user, children }: { user: { name: string; em
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md text-slate-900" aria-label="Ajaia Docs home">
+        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-md text-slate-900" aria-label="DocFlow home">
           <LogoMark />
-          <span className="hidden text-base font-semibold tracking-tight sm:inline">Ajaia Docs</span>
+          <span className="hidden text-base font-semibold tracking-tight sm:inline">DocFlow</span>
         </Link>
         <div className="flex min-w-0 flex-1 items-center justify-end gap-2">{children}</div>
         <UserMenu user={user} />

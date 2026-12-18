@@ -79,7 +79,7 @@ export default function DocumentEditor({
   }, [editor]);
 
   useEffect(() => {
-    document.title = `${title} · Ajaia Docs`;
+    document.title = `${title} · DocFlow`;
   }, [title]);
 
   const context = useMemo<DocumentContextValue>(

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db";
 import { unauthorized } from "@/lib/http";
 
-export const SESSION_COOKIE = "ajaia_session";
+export const SESSION_COOKIE = "docflow_session";
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 export type SessionUser = { id: string; email: string; name: string };

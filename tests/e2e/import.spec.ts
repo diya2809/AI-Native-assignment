@@ -26,7 +26,7 @@ test("import: a .docx becomes an editable document; other types are refused inli
   await expect(page).toHaveURL(/\/docs\/[^/?]+$/);
 
   // An unsupported type is rejected before upload, next to the button.
-  await page.getByRole("link", { name: "Ajaia Docs home" }).click();
+  await page.getByRole("link", { name: "DocFlow home" }).click();
   await expect(page.getByRole("heading", { name: "Documents", level: 1 })).toBeVisible();
   await page.locator('input[type="file"]').setInputFiles({
     name: "slides.pdf",
