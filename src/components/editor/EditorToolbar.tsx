@@ -2,6 +2,7 @@
 
 import { useEditorState, type Editor } from "@tiptap/react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Button, inputClass } from "@/components/ui";
 import {
   BoldIcon,
   BulletListIcon,
@@ -73,8 +74,8 @@ function ToolbarButton({
       // Keep the text selection in the editor while clicking the toolbar.
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-md px-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:text-slate-300 ${
-        active ? "bg-blue-50 text-blue-700" : "text-slate-700 hover:bg-slate-100"
+      className={`inline-flex h-9 min-w-9 shrink-0 items-center justify-center rounded-lg px-2 transition-colors duration-200 ease-(--ease-smooth) disabled:cursor-not-allowed disabled:text-line-strong disabled:hover:bg-transparent ${
+        active ? "bg-tint text-ink" : "text-muted hover:bg-tint hover:text-ink"
       }`}
     >
       {children}
@@ -82,7 +83,7 @@ function ToolbarButton({
   );
 }
 
-const Divider = () => <span aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-slate-200" />;
+const Divider = () => <span aria-hidden="true" className="mx-1.5 h-5 w-px shrink-0 bg-line" />;
 
 export function EditorToolbar({
   editor,
@@ -133,7 +134,7 @@ export function EditorToolbar({
       <div
         role="toolbar"
         aria-label="Formatting"
-        className="flex items-center gap-0.5 overflow-x-auto px-2 py-1.5 [scrollbar-width:none]"
+        className="flex items-center gap-0.5 overflow-x-auto rounded-2xl border border-line bg-surface/95 p-1.5 shadow-[0_12px_32px_-20px_rgba(42,34,43,0.35)] backdrop-blur [scrollbar-width:none]"
       >
         <ToolbarButton label="Undo" keys="Mod-Z" disabled={!state.canUndo} onClick={() => editor.chain().focus().undo().run()}>
           <UndoIcon />
@@ -156,7 +157,7 @@ export function EditorToolbar({
           value={state.block}
           onChange={(e) => setBlock(e.target.value)}
           title={`Text style (Normal ${shortcut("Mod-Alt-0", apple).label}, Heading 1 ${shortcut("Mod-Alt-1", apple).label})`}
-          className="h-8 shrink-0 rounded-md border border-transparent bg-transparent px-2 text-sm text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+          className="h-9 shrink-0 cursor-pointer rounded-lg bg-transparent px-2 text-sm text-ink transition-colors duration-200 ease-(--ease-smooth) hover:bg-tint"
         >
           <option value="paragraph">Normal text</option>
           <option value="h1">Heading 1</option>
@@ -312,7 +313,7 @@ function LinkPopover({
       role="dialog"
       aria-label={existing ? "Edit link" : "Add link"}
       style={{ left: 8 }}
-      className="absolute top-full z-30 mt-1 w-[min(22rem,calc(100vw-1rem))] rounded-lg border border-slate-200 bg-white p-3 shadow-lg"
+      className="rise-in absolute top-full z-30 mt-2 w-[min(22rem,calc(100vw-1rem))] rounded-2xl border border-line bg-surface p-4 shadow-[0_24px_64px_-24px_rgba(42,34,43,0.35)]"
       onKeyDown={(e) => {
         if (e.key === "Escape") {
           e.preventDefault();
@@ -327,7 +328,7 @@ function LinkPopover({
         }}
         noValidate
       >
-        <label htmlFor={inputId} className="mb-1 block text-xs font-medium text-slate-600">
+        <label htmlFor={inputId} className="mb-1.5 block text-sm text-muted">
           Link address
         </label>
         <input
@@ -337,7 +338,6 @@ function LinkPopover({
           inputMode="url"
           autoComplete="off"
           spellCheck={false}
-          placeholder="https://example.com"
           value={value}
           onChange={(e) => {
             setValue(e.target.value);
@@ -345,33 +345,25 @@ function LinkPopover({
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 aria-invalid:border-red-500"
+          className={`${inputClass} aria-invalid:border-danger`}
         />
         {error && (
-          <p id={errorId} role="alert" className="mt-1 text-xs text-red-700">
+          <p id={errorId} role="alert" className="mt-1.5 text-sm text-danger">
             {error}
           </p>
         )}
-        <div className="mt-2.5 flex items-center justify-end gap-2">
+        <div className="mt-3 flex items-center justify-end gap-1">
           {existing && (
-            <button
-              type="button"
-              onClick={remove}
-              className="mr-auto rounded-md px-2.5 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50"
-            >
+            <Button size="sm" variant="danger" onClick={remove} className="mr-auto">
               Remove link
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            onClick={() => onClose(true)}
-            className="rounded-md px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
-          >
+          <Button size="sm" variant="ghost" onClick={() => onClose(true)}>
             Cancel
-          </button>
-          <button type="submit" className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
+          </Button>
+          <Button size="sm" type="submit" variant="primary">
             Apply
-          </button>
+          </Button>
         </div>
       </form>
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ApiError, Badge, Button, Dialog, api } from "@/components/ui";
+import { ApiError, Badge, Button, Dialog, api, inputClass } from "@/components/ui";
 import { suggestablePeople, upsertShare, type Person, type ShareEntry, type ShareRole } from "./people";
 
 type Props = { documentId: string; documentTitle: string; canManage: boolean };
@@ -156,21 +156,21 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
 
   return (
     <>
-      <Button variant={canManage ? "primary" : "secondary"} onClick={openDialog} aria-haspopup="dialog">
+      <Button variant={canManage ? "primary" : "secondary"} size="sm" onClick={openDialog} aria-haspopup="dialog">
         Share
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={`Share "${documentTitle}"`}>
-        <div className="space-y-5">
+        <div className="space-y-7">
           {canManage && (
-            <form onSubmit={addPerson} noValidate className="space-y-2" aria-labelledby={`${ids}-add`}>
-              <h3 id={`${ids}-add`} className="text-sm font-medium text-slate-900">
+            <form onSubmit={addPerson} noValidate aria-labelledby={`${ids}-add`}>
+              <h3 id={`${ids}-add`} className="sr-only">
                 Add people
               </h3>
+              <label htmlFor={`${ids}-email`} className="mb-2 block text-sm text-muted">
+                Email address
+              </label>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="min-w-0 flex-1">
-                  <label htmlFor={`${ids}-email`} className="sr-only">
-                    Email address
-                  </label>
                   <input
                     ref={emailRef}
                     id={`${ids}-email`}
@@ -178,7 +178,6 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
                     inputMode="email"
                     autoComplete="off"
                     list={`${ids}-people`}
-                    placeholder="name@ajaia.test"
                     value={email}
                     onChange={(e) => {
                       setEmail(e.target.value);
@@ -186,7 +185,7 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
                     }}
                     aria-invalid={addError ? true : undefined}
                     aria-describedby={addError ? `${ids}-add-error` : undefined}
-                    className="w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-2 focus:outline-blue-600/30"
+                    className={`${inputClass} aria-invalid:border-danger`}
                   />
                   <datalist id={`${ids}-people`}>
                     {suggestions.map((u) => (
@@ -204,18 +203,18 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
                     id={`${ids}-role`}
                     value={role}
                     onChange={(e) => setRole(e.target.value as ShareRole)}
-                    className="flex-1 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-800 sm:flex-none"
+                    className="h-11 flex-1 cursor-pointer rounded-xl border border-line-strong bg-surface px-3 text-[15px] text-ink transition-colors duration-200 hover:border-muted focus:border-ink focus:outline-none sm:flex-none"
                   >
                     <option value="editor">Editor</option>
                     <option value="viewer">Viewer</option>
                   </select>
-                  <Button type="submit" variant="primary" disabled={adding} aria-busy={adding}>
+                  <Button type="submit" variant="primary" disabled={adding} aria-busy={adding} className="h-11!">
                     {adding ? "Sharing…" : "Share"}
                   </Button>
                 </div>
               </div>
               {addError && (
-                <p id={`${ids}-add-error`} role="alert" className="text-sm text-red-700">
+                <p id={`${ids}-add-error`} role="alert" className="fade-in mt-2 text-sm text-danger">
                   {addError}
                 </p>
               )}
@@ -223,21 +222,21 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
           )}
 
           <section aria-labelledby={`${ids}-people-heading`} aria-busy={loading}>
-            <h3 id={`${ids}-people-heading`} className="mb-2 text-sm font-medium text-slate-900">
+            <h3 id={`${ids}-people-heading`} className="mb-1 text-sm text-muted">
               People with access
             </h3>
-            {loading && <p className="text-sm text-slate-500">Loading…</p>}
+            {loading && <p className="py-3 text-sm text-faint">Loading…</p>}
             {loadError && (
-              <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-red-700">
+              <div role="alert" className="flex flex-wrap items-center gap-2 py-2 text-sm text-danger">
                 <span>{loadError}</span>
-                <Button variant="ghost" onClick={() => void load()}>
+                <Button variant="ghost" size="sm" onClick={() => void load()}>
                   Try again
                 </Button>
               </div>
             )}
             {!loading && !loadError && owner && (
-              <ul className="divide-y divide-slate-100">
-                <li className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <ul className="fade-in divide-y divide-line">
+                <li className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <PersonLabel name={owner.name} email={ownerEmail} you={isMe(owner.id)} />
                   <Badge tone="owner">Owner</Badge>
                 </li>
@@ -245,17 +244,17 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
                   const pending = pendingRows.has(entry.userId);
                   const confirming = confirmingRemove === entry.userId;
                   return (
-                    <li key={entry.userId} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <li key={entry.userId} className="flex flex-wrap items-center justify-between gap-3 py-3">
                       <PersonLabel name={entry.name} email={entry.email} you={isMe(entry.userId)} />
                       {!canManage ? (
                         <Badge tone={entry.role}>{ROLE_LABEL[entry.role]}</Badge>
                       ) : confirming ? (
-                        <div className="flex items-center gap-1" role="group" aria-label={`Confirm removing ${entry.name}`}>
-                          <span className="text-sm text-slate-700">Remove access?</span>
-                          <Button variant="danger" disabled={pending} onClick={() => void removeShare(entry)}>
+                        <div className="fade-in flex items-center gap-1" role="group" aria-label={`Confirm removing ${entry.name}`}>
+                          <span className="mr-1 text-sm text-muted">Remove access?</span>
+                          <Button variant="danger" size="sm" disabled={pending} onClick={() => void removeShare(entry)}>
                             {pending ? "Removing…" : "Remove"}
                           </Button>
-                          <Button variant="ghost" disabled={pending} onClick={() => setConfirmingRemove(null)}>
+                          <Button variant="ghost" size="sm" disabled={pending} onClick={() => setConfirmingRemove(null)}>
                             Cancel
                           </Button>
                         </div>
@@ -269,13 +268,14 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
                             value={entry.role}
                             disabled={pending}
                             onChange={(e) => void changeRole(entry, e.target.value as ShareRole)}
-                            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800 disabled:text-slate-400"
+                            className="h-8 cursor-pointer rounded-lg bg-transparent px-2 text-sm text-ink transition-colors duration-200 ease-(--ease-smooth) hover:bg-tint disabled:cursor-not-allowed disabled:text-faint"
                           >
                             <option value="editor">Editor</option>
                             <option value="viewer">Viewer</option>
                           </select>
                           <Button
                             variant="danger"
+                            size="sm"
                             disabled={pending}
                             onClick={() => setConfirmingRemove(entry.userId)}
                             aria-label={`Remove ${entry.name}`}
@@ -290,19 +290,18 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
               </ul>
             )}
             {!loading && !loadError && owner && shares.length === 0 && (
-              <p className="pt-1 text-sm text-slate-500">Not shared with anyone yet.</p>
+              <p className="pt-1 text-sm text-faint">Not shared with anyone yet.</p>
             )}
             {rowError && (
-              <p role="alert" className="mt-2 text-sm text-red-700">
+              <p role="alert" className="fade-in mt-2 text-sm text-danger">
                 {rowError}
               </p>
             )}
           </section>
 
-          <div className="space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
-            {!canManage && <p>Only the owner can change who has access.</p>}
-            <p>Shared people find this under &lsquo;Shared with me&rsquo;.</p>
-          </div>
+          <p className="text-xs text-faint">
+            {canManage ? "People you add find it under ‘Shared with me’." : "Only the owner can change who has access."}
+          </p>
         </div>
       </Dialog>
     </>
@@ -312,11 +311,11 @@ export default function ShareDialog({ documentId, documentTitle, canManage }: Pr
 function PersonLabel({ name, email, you }: { name: string; email?: string; you: boolean }) {
   return (
     <div className="min-w-0">
-      <p className="truncate text-sm font-medium text-slate-900">
+      <p className="truncate text-[15px] text-ink">
         {name}
-        {you && <span className="font-normal text-slate-500"> (you)</span>}
+        {you && <span className="text-muted"> (you)</span>}
       </p>
-      {email && <p className="truncate text-xs text-slate-500">{email}</p>}
+      {email && <p className="truncate text-sm text-muted">{email}</p>}
     </div>
   );
 }

@@ -14,7 +14,7 @@ const ROLE_LABEL = { owner: "Owner", editor: "Editor", viewer: "Viewer" } as con
 export default function DocumentHeaderControls() {
   const { documentId, role, canEdit, title, save, retrySave } = useDocument();
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+    <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
       <TitleField key={title} />
       {canEdit && <SaveIndicator save={save} onRetry={retrySave} />}
       <span className="hidden shrink-0 sm:inline-flex">
@@ -41,7 +41,7 @@ function TitleField() {
 
   if (!canEdit) {
     return (
-      <h1 className="min-w-0 flex-1 truncate px-2 text-base font-medium text-slate-900" title={title}>
+      <h1 className="min-w-0 flex-1 truncate px-2 text-[15px] font-medium text-ink" title={title}>
         {title}
       </h1>
     );
@@ -81,7 +81,8 @@ function TitleField() {
       <input
         id={`${errorId}-input`}
         value={draft}
-        maxLength={MAX_TITLE + 50 /* let people paste and trim, the check above explains the limit */}
+        // Room to paste a long title and trim it; commit() explains the real limit.
+        maxLength={MAX_TITLE + 50}
         disabled={pending}
         onChange={(e) => {
           setDraft(e.target.value);
@@ -108,15 +109,15 @@ function TitleField() {
         }}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className="w-full min-w-0 max-w-md truncate rounded-md border border-transparent bg-transparent px-2 py-1 text-base font-medium text-slate-900 hover:border-slate-200 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20 disabled:text-slate-500 aria-invalid:border-red-500"
+        className="w-full min-w-0 max-w-md truncate rounded-lg border border-transparent bg-transparent px-2 py-1 text-[15px] font-medium text-ink transition-colors duration-200 ease-(--ease-smooth) hover:bg-tint focus:border-line-strong focus:bg-surface focus:outline-none disabled:text-muted aria-invalid:border-danger"
       />
       {error && (
         <p
           id={errorId}
           role="alert"
-          className="absolute left-0 top-full z-40 mt-1 max-w-xs rounded-md border border-red-200 bg-red-50 px-2 py-1 text-xs text-red-800 shadow-sm"
+          className="fade-in absolute left-0 top-full z-40 mt-1.5 max-w-xs rounded-xl border border-line bg-surface px-3 py-2 text-xs text-danger shadow-[0_8px_24px_-16px_rgba(42,34,43,0.35)]"
         >
-          {error} <span className="text-red-700/80">Press Esc to undo.</span>
+          {error} <span className="text-muted">Esc to undo.</span>
         </p>
       )}
     </div>
@@ -128,55 +129,43 @@ function SaveIndicator({ save, onRetry }: { save: AutosaveState; onRetry: () => 
   let content;
   switch (save.status) {
     case "saved":
-      content = (
-        <span className="flex items-center gap-1 text-slate-500" title={savedAt ? `Last saved at ${savedAt}` : "All changes saved"}>
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4">
-            <path d="m5 10.5 3 3 7-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Saved
-        </span>
-      );
+      content = <span title={savedAt ? `Last saved at ${savedAt}` : "All changes saved"}>Saved</span>;
       break;
     case "unsaved":
     case "saving":
-      content = (
-        <span className="flex items-center gap-1.5 text-slate-500">
-          <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-slate-400" />
-          Saving…
-        </span>
-      );
+      content = <span>Saving…</span>;
       break;
     case "offline":
       content = (
-        <span className="flex items-center gap-1.5 text-amber-700" title={save.message}>
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-          Offline – retrying
-          <button type="button" onClick={onRetry} className="hidden rounded px-1 font-medium underline sm:inline underline-offset-2 hover:bg-amber-50">
+        <span className="flex items-center gap-2" title={save.message}>
+          Retrying…
+          <button
+            type="button"
+            onClick={onRetry}
+            className="hidden rounded-md px-1 text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-200 hover:decoration-ink sm:inline"
+          >
             Retry now
           </button>
         </span>
       );
       break;
     case "conflict":
-      content = (
-        <span className="flex items-center gap-1.5 font-medium text-red-700">
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-red-600" />
-          Conflict
-        </span>
-      );
+      content = <span className="text-danger">Conflict</span>;
       break;
     case "error":
       content = (
-        <span className="flex items-center gap-1.5 font-medium text-red-700" title={save.message}>
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-red-600" />
+        <span className="text-danger" title={save.message}>
           Not saved
         </span>
       );
       break;
   }
   return (
-    <div role="status" aria-live="polite" className="shrink-0 whitespace-nowrap text-xs sm:text-sm">
-      {content}
+    <div role="status" aria-live="polite" className="shrink-0 whitespace-nowrap text-xs text-muted sm:text-sm">
+      {/* Keyed by status so each change fades in instead of snapping. */}
+      <span key={save.status === "unsaved" ? "saving" : save.status} className="fade-in inline-flex">
+        {content}
+      </span>
     </div>
   );
 }

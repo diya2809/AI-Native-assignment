@@ -98,20 +98,20 @@ export default function DocumentEditor({
 
   return (
     <DocumentContext.Provider value={context}>
-      <div className="flex min-h-full flex-1 flex-col bg-slate-50 text-slate-900">
+      <div className="flex min-h-full flex-1 flex-col bg-paper text-ink">
         {header}
 
         {canEdit && editor && (
-          // AppHeader is sticky at the top (h-14); the toolbar sticks right under it.
-          <div className="sticky top-14 z-20 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-            <div className="mx-auto max-w-[816px]">
+          // Sticks right under AppHeader (h-14). The strip around the pill lets clicks through.
+          <div className="pointer-events-none sticky top-14 z-20 px-4 pt-3">
+            <div className="pointer-events-auto mx-auto w-fit max-w-full">
               <EditorToolbar editor={editor} linkOpen={linkOpen} onLinkOpenChange={setLinkOpen} />
             </div>
           </div>
         )}
 
-        <main className="flex-1 px-0 pb-16 sm:px-6">
-          <div className="mx-auto max-w-[816px]">
+        <main className="flex-1 px-0 pb-24 sm:px-6">
+          <div className="mx-auto max-w-[720px]">
             {notice}
             <Banners
               canEdit={canEdit}
@@ -123,7 +123,7 @@ export default function DocumentEditor({
             />
 
             <article
-              className="mt-0 min-h-[70vh] bg-white px-6 py-10 shadow-sm ring-1 ring-slate-200 sm:mt-6 sm:min-h-[1056px] sm:rounded-sm sm:px-[72px] sm:py-[72px]"
+              className="rise-in mt-4 min-h-[70vh] border-y border-line bg-surface px-6 py-12 sm:mt-6 sm:rounded-2xl sm:border sm:px-16 sm:py-16"
               onKeyDown={(e) => {
                 if (canEdit && (e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "k") {
                   e.preventDefault();
@@ -134,10 +134,10 @@ export default function DocumentEditor({
               {editor ? (
                 <EditorContent editor={editor} />
               ) : (
-                <div aria-hidden="true" className="space-y-3 pt-1">
-                  <div className="h-4 w-3/4 animate-pulse rounded bg-slate-100" />
-                  <div className="h-4 w-full animate-pulse rounded bg-slate-100" />
-                  <div className="h-4 w-5/6 animate-pulse rounded bg-slate-100" />
+                <div aria-hidden="true" className="space-y-4 pt-1">
+                  <div className="h-4 w-3/4 animate-pulse rounded-full bg-tint" />
+                  <div className="h-4 w-full animate-pulse rounded-full bg-tint" />
+                  <div className="h-4 w-5/6 animate-pulse rounded-full bg-tint" />
                 </div>
               )}
             </article>
@@ -147,6 +147,9 @@ export default function DocumentEditor({
     </DocumentContext.Provider>
   );
 }
+
+const banner =
+  "rise-in mx-4 mt-4 flex items-center gap-x-3 gap-y-2 rounded-xl border border-line bg-surface px-4 py-3 text-sm sm:mx-0 sm:mt-6";
 
 function Banners({
   canEdit,
@@ -170,8 +173,8 @@ function Banners({
 
   if (!canEdit) {
     return (
-      <div role="note" className="mx-4 mt-4 flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 sm:mx-0 sm:mt-6">
-        <svg aria-hidden="true" viewBox="0 0 20 20" className="mt-0.5 h-4 w-4 shrink-0 text-slate-400">
+      <div role="note" className={`${banner} text-muted`}>
+        <svg aria-hidden="true" viewBox="0 0 20 20" className="h-4 w-4 shrink-0 text-faint">
           <path
             d="M1.5 10S4.5 4 10 4s8.5 6 8.5 6-3 6-8.5 6-8.5-6-8.5-6Z M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"
             fill="none"
@@ -179,9 +182,7 @@ function Banners({
             strokeWidth="1.5"
           />
         </svg>
-        <p>
-          You have view-only access. Ask {ownerName} for edit access.
-        </p>
+        <p>You have view-only access. Ask {ownerName} for edit access.</p>
       </div>
     );
   }
@@ -213,30 +214,34 @@ function Banners({
       }
     };
     return (
-      <div role="alert" className="mx-4 mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 sm:mx-0 sm:mt-6">
-        <p className="font-medium">This document changed elsewhere.</p>
-        <p className="mt-0.5 text-amber-800">
-          Someone saved a newer version, so your latest edits haven&apos;t been saved. Reloading shows their version and
-          discards your unsaved edits; copy your text first if you want to keep it.
+      <div role="alert" className={`${banner} flex-wrap`}>
+        <p className="min-w-0 flex-1">
+          <span className="text-danger">Someone saved a newer version.</span>{" "}
+          <span className="text-muted">Reloading discards your unsaved edits, so copy them first if you need them.</span>
         </p>
-        <div className="mt-2.5 flex flex-wrap items-center gap-2">
-          <Button variant="primary" onClick={reload} disabled={reloading}>
+        <div className="flex items-center gap-1">
+          <Button size="sm" variant="ghost" onClick={copy}>
+            {copied ? "Copied" : "Copy my text"}
+          </Button>
+          <Button size="sm" onClick={reload} disabled={reloading}>
             {reloading ? "Loading…" : "Reload latest"}
           </Button>
-          <Button onClick={copy}>{copied ? "Copied" : "Copy my text"}</Button>
-          {reloadError && <span className="text-red-700">{reloadError}</span>}
         </div>
+        {reloadError && <p className="w-full text-danger">{reloadError}</p>}
       </div>
     );
   }
 
   if (status === "error") {
     return (
-      <div role="alert" className="mx-4 mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:mx-0 sm:mt-6">
-        <p className="flex-1">
-          <span className="font-medium">Your latest changes weren&apos;t saved.</span> {message}
+      <div role="alert" className={`${banner} flex-wrap`}>
+        <p className="min-w-0 flex-1">
+          <span className="text-danger">Your latest changes weren&apos;t saved.</span>{" "}
+          <span className="text-muted">{message}</span>
         </p>
-        <Button onClick={autosave.flush}>Try again</Button>
+        <Button size="sm" onClick={autosave.flush}>
+          Try again
+        </Button>
       </div>
     );
   }

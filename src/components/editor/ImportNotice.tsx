@@ -23,12 +23,12 @@ export default function ImportNotice({ warnings }: { warnings: string[] }) {
   return (
     <div
       role="status"
-      className="mx-4 mt-4 flex items-start justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 sm:mx-0 sm:mt-6"
+      className="rise-in mx-4 mt-4 flex items-start justify-between gap-3 rounded-xl border border-line bg-tint px-4 py-3 text-sm text-ink sm:mx-0 sm:mt-6"
     >
-      <div>
-        <p className="font-medium">File imported. It&apos;s now an editable document.</p>
+      <div className="min-w-0">
+        <p>File imported. It&apos;s now an editable document.</p>
         {warnings.length > 0 && (
-          <ul className="mt-1 list-disc pl-5 text-blue-800">
+          <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-muted marker:text-faint">
             {warnings.map((w) => (
               <li key={w}>{w}</li>
             ))}
@@ -38,10 +38,12 @@ export default function ImportNotice({ warnings }: { warnings: string[] }) {
       <button
         type="button"
         onClick={() => setOpen(false)}
-        className="rounded p-1 text-blue-700 hover:bg-blue-100"
+        className="-my-1 -mr-2 shrink-0 rounded-lg p-1.5 text-muted transition-colors duration-200 ease-(--ease-smooth) hover:bg-surface hover:text-ink"
         aria-label="Dismiss import notice"
       >
-        ✕
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
       </button>
     </div>
   );
