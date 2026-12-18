@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# One command that decides whether the code is shippable: lint, types, unit tests.
+#   ./check          fast gate (also run by the pre-push hook)
+#   ./check --full   + production build and browser end-to-end tests
+set -euo pipefail
+cd "$(dirname "$0")"
+
+step() { printf '\n\033[1m▸ %s\033[0m\n' "$1"; }
+
+step "lint";       npm run --silent lint
+step "typecheck";  npm run --silent typecheck
+step "unit tests"; npm run --silent test
+
+if [[ "${1:-}" == "--full" ]]; then
+  step "production build"; npm run --silent build
+  step "end-to-end";       npm run --silent test:e2e
+fi
+
+printf '\n\033[32m✓ all checks passed\033[0m\n'
