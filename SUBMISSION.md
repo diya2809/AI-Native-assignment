@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Live app | https://ajaia-docs.amplify.app |
-| Walkthrough video | See [`VIDEO_URL.txt`](VIDEO_URL.txt) |
+| Walkthrough video | https://youtu.be/I9fbM6fPBfs |
 | Time spent | About 1.5 hours to build and deploy |
 | Source code | This folder, also at [github.com/diya2809/AI-Native-assignment](https://github.com/diya2809/AI-Native-assignment) |
 

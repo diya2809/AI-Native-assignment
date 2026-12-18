@@ -6,6 +6,8 @@ Built by **Diya Shah** · [github.com/diya2809](https://github.com/diya2809)
 
 **Live app:** https://ajaia-docs.amplify.app
 
+**Walkthrough video:** https://youtu.be/I9fbM6fPBfs
+
 ## Try it in one minute
 
 Sign in with one of the seeded accounts. The sign-in page has one-click buttons for each of them.

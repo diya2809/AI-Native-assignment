@@ -1,2 +1,2 @@
 DocFlow walkthrough video (3-5 min):
-{{VIDEO_URL}}
+https://youtu.be/I9fbM6fPBfs
