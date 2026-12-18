@@ -1,0 +1,5 @@
+Shopping list
+milk
+eggs
+
+Second paragraph after a blank line.
