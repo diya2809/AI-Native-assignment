@@ -101,6 +101,15 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   if (response.status === 204) return undefined as T;
   const body = await response.json().catch(() => null);
   if (!response.ok) {
+    // A 403 without our JSON body comes from the CDN's managed firewall, not the app:
+    // it blocks request bodies that look like script injection (e.g. "<script>" in a file).
+    if (!body && response.status === 403) {
+      throw new ApiError(
+        403,
+        "blocked_by_firewall",
+        "This was blocked by the site's security firewall because it contains code that looks like a script. Remove it and try again.",
+      );
+    }
     const error = body?.error;
     throw new ApiError(response.status, error?.code ?? "unknown", error?.message ?? `Request failed (${response.status})`, error?.details);
   }
