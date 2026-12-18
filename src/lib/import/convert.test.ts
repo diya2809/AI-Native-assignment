@@ -9,6 +9,7 @@ import {
   SAMPLE_MARKDOWN,
   SAMPLE_TEXT,
   buildDocx,
+  buildRawZip,
   hostileDocx,
   paragraph,
   run,
@@ -248,6 +249,18 @@ describe("Word (.docx) import", () => {
     const bytes = await zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
     expect(bytes.length).toBeLessThan(MAX_IMPORT_BYTES); // small on the wire
     await expectHttpError(convertImport("bomb.docx", bytes), 413, /expands/);
+  });
+
+  it("refuses a zip bomb whose headers lie about its size, before mammoth inflates it", async () => {
+    // Both headers claim 1000 bytes; the data really inflates to 65 MB (RT-7 in redteam.md).
+    const bytes = buildRawZip([{ name: "word/document.xml", data: new Uint8Array(65 * 1024 * 1024), declaredSize: 1000 }]);
+    expect(bytes.length).toBeLessThan(MAX_IMPORT_BYTES);
+    await expectHttpError(convertImport("lying.docx", bytes), 413, /expands/);
+  });
+
+  it("rejects password-protected or oddly compressed archives as unreadable", async () => {
+    const bytes = buildRawZip([{ name: "word/document.xml", data: utf8("<w:document/>"), flags: 0x1 }]);
+    await expectHttpError(convertImport("locked.docx", bytes), 400, /password-protected/);
   });
 
   it("imports an empty Word document as an empty page", async () => {

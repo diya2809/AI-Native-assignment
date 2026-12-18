@@ -161,6 +161,9 @@ async function convertDocx(bytes: Uint8Array): Promise<{ content: DocNode; warni
     if (zip.reason === "too_large" || zip.reason === "too_many_entries") {
       throw new HttpError(413, "file_too_large", "This document expands to far more data than a normal Word file, so it wasn't imported.");
     }
+    if (zip.reason === "unsupported") {
+      throw new HttpError(400, "unreadable_file", "This .docx file is password-protected or uses a compression format that can't be read.");
+    }
     throw new HttpError(400, "unreadable_file", "This .docx file is damaged and couldn't be read.");
   }
 
