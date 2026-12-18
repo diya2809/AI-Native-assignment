@@ -18,7 +18,7 @@ Sign in with one of the seeded accounts. The sign-in page has one-click buttons 
 
 A quick tour:
 
-1. Sign in as **Alice** and create a document. Rename it, then format it with headings, bold, italic, underline and lists. It saves on its own.
+1. Sign in as **Alice** (or just press **A** on the sign-in page) and create a document. Rename it, then format it with headings, bold, italic, underline and lists. It saves on its own.
 2. Click **Share** and add `carol@ajaia.test` as a **Viewer**.
 3. Open the account menu, choose **Switch account**, and sign in as **Carol**. The document is under **Shared with me**, and it opens read-only.
 4. On the dashboard, click **Import file** and pick a `.docx`, `.md` or `.txt` file (up to 4 MB). Sample files are in [`tests/fixtures/import/`](tests/fixtures/import).
