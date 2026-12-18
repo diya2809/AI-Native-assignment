@@ -73,3 +73,8 @@ amplify.local.json
 
 # keep .env.example committed
 !.env.example
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
