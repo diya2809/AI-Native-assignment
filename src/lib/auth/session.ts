@@ -1,4 +1,5 @@
 import "server-only";
+import { randomBytes } from "node:crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -13,13 +14,20 @@ export type SessionUser = { id: string; email: string; name: string };
 // Anything running on Amplify serves real users: no fallback secret, secure cookies only.
 const isDeployed = () => Boolean(process.env.AMPLIFY_APP_NAME || process.env.AMPLIFY_DATABASE_HOST);
 
+/**
+ * Deployed: SESSION_SECRET is mandatory. Locally: a random per-process secret, so no secret
+ * ever lives in source code (signing in again after a server restart is the only cost).
+ */
 function secretKey(): Uint8Array {
   const secret = process.env.SESSION_SECRET;
-  if (!secret) {
-    if (isDeployed()) throw new Error("SESSION_SECRET must be set for a deployed environment");
-    return new TextEncoder().encode("local-dev-only-secret-do-not-use-in-production");
+  if (secret) {
+    if (secret.length < 32) throw new Error("SESSION_SECRET must be at least 32 characters");
+    return new TextEncoder().encode(secret);
   }
-  return new TextEncoder().encode(secret);
+  if (isDeployed()) throw new Error("SESSION_SECRET must be set for a deployed environment");
+  const g = globalThis as { __docflowDevSecret?: Uint8Array };
+  g.__docflowDevSecret ??= randomBytes(32);
+  return g.__docflowDevSecret;
 }
 
 export async function createSession(userId: string) {
@@ -48,7 +56,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   if (!token) return null;
   let userId: string | undefined;
   try {
-    const { payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"] });
+    const { payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"], requiredClaims: ["sub", "exp"] });
     userId = payload.sub;
   } catch {
     return null;
