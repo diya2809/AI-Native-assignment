@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // PGlite ships WASM + data files and db-js loads AWS SDK pieces at runtime;
   // keep both as real node_modules instead of bundling them.
-  serverExternalPackages: ["@electric-sql/pglite", "@aws-amplifygen3/db-js", "pg"],
+  serverExternalPackages: ["@electric-sql/pglite", "@aws-amplifygen3/db-js", "pg", "mammoth", "happy-dom"],
   // Every page here is per-user, so there is nothing to prerender.
   // (Cache Components is off; create-next-app enables it by default.)
   turbopack: {
