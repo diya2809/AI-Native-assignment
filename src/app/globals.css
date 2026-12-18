@@ -1,12 +1,24 @@
 @import "tailwindcss";
 
-/*
- * The app is a light, paper-like workspace on purpose (documents are read like printed pages),
- * so there is no dark theme to keep in sync with the editor surface.
- */
 @theme inline {
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-serif), ui-serif, Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@theme {
+  --color-paper: #faf9fb;
+  --color-surface: #ffffff;
+  --color-ink: #2a222b;
+  --color-ink-hover: #3c323e;
+  --color-muted: #6e6470;
+  --color-faint: #a79fa8;
+  --color-line: #e9e5ea;
+  --color-line-strong: #d4ced5;
+  --color-tint: #f3f0f4;
+  --color-danger: #b42318;
+  --color-success: #1f7a4d;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :root {
@@ -14,13 +26,41 @@
 }
 
 body {
-  background-color: var(--color-slate-50);
-  color: var(--color-slate-900);
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Keep the focus ring visible for keyboard users on links and controls that don't set their own. */
-:where(a, button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--color-blue-600);
+::selection {
+  background: #e7dcea;
+}
+
+:where(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-ink);
   outline-offset: 2px;
+}
+
+:where(input, select, textarea):focus-visible {
+  outline: none;
+}
+
+input[list]::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.rise-in {
+  animation: rise-in 0.5s var(--ease-smooth) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

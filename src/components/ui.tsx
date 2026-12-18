@@ -2,46 +2,53 @@
 
 import { forwardRef, useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 
-/** Small shared primitives so every screen looks and behaves the same. */
-
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-blue-600 text-white hover:bg-blue-700 disabled:bg-blue-300",
-  secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:text-slate-400",
-  ghost: "text-slate-700 hover:bg-slate-100 disabled:text-slate-300",
-  danger: "text-red-700 hover:bg-red-50 disabled:text-red-300",
+  primary: "bg-ink text-white hover:bg-ink-hover disabled:bg-faint",
+  secondary: "border border-line-strong bg-surface text-ink hover:border-ink disabled:text-faint",
+  ghost: "text-ink hover:bg-tint disabled:text-faint",
+  danger: "text-danger hover:bg-red-50 disabled:text-red-300",
 };
 
-export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }>(
-  function Button({ variant = "secondary", className = "", type = "button", ...props }, ref) {
-    return (
-      <button
-        ref={ref}
-        type={type}
-        className={`inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed ${variants[variant]} ${className}`}
-        {...props}
-      />
-    );
-  },
-);
+const sizes = {
+  md: "h-10 px-5 text-[15px]",
+  sm: "h-8 px-3 text-sm",
+} as const;
+
+export const Button = forwardRef<
+  HTMLButtonElement,
+  ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: keyof typeof sizes }
+>(function Button({ variant = "secondary", size = "md", className = "", type = "button", ...props }, ref) {
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-medium transition-[background-color,border-color,color,transform] duration-200 ease-(--ease-smooth) active:scale-[0.98] disabled:cursor-not-allowed disabled:active:scale-100 ${sizes[size]} ${variants[variant]} ${className}`}
+      {...props}
+    />
+  );
+});
 
 const badgeTones = {
-  owner: "bg-blue-50 text-blue-700 ring-blue-200",
-  editor: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  viewer: "bg-amber-50 text-amber-800 ring-amber-200",
-  neutral: "bg-slate-100 text-slate-700 ring-slate-200",
+  owner: "bg-ink text-white",
+  editor: "bg-tint text-ink",
+  viewer: "bg-surface text-muted ring-1 ring-inset ring-line-strong",
+  neutral: "bg-tint text-muted",
 } as const;
 
 export function Badge({ tone = "neutral", children }: { tone?: keyof typeof badgeTones; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${badgeTones[tone]}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${badgeTones[tone]}`}>
       {children}
     </span>
   );
 }
 
-/** Accessible modal built on the native <dialog> element (focus trap and Esc for free). */
+/** Text input in the app's one input style. */
+export const inputClass =
+  "h-11 w-full rounded-xl border border-line-strong bg-surface px-4 text-[15px] text-ink transition-colors duration-200 placeholder:text-faint hover:border-muted focus:border-ink focus:shadow-[0_0_0_1px_var(--color-ink)] focus:outline-none";
+
 export function Dialog({
   open,
   onClose,
@@ -65,14 +72,21 @@ export function Dialog({
       ref={ref}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
-      className="m-auto w-full max-w-md rounded-xl p-0 shadow-xl backdrop:bg-slate-900/40"
+      className="rise-in m-auto w-full max-w-lg rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_64px_-24px_rgba(42,34,43,0.35)] backdrop:bg-ink/30 backdrop:backdrop-blur-[2px]"
       aria-label={title}
     >
-      <div className="p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Close">
-            ✕
+      <div className="p-7">
+        <div className="mb-6 flex items-start justify-between gap-4">
+          <h2 className="font-display text-3xl leading-tight">{title}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className="-mr-2 -mt-1 rounded-lg p-2 text-muted transition-colors hover:bg-tint hover:text-ink"
+            aria-label="Close"
+          >
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+              <path d="M3.5 3.5l9 9m0-9l-9 9" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
           </button>
         </div>
         {children}
