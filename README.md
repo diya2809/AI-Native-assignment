@@ -32,14 +32,14 @@ A quick tour:
   - Viewers can read but not write.
   - Editors can edit but not share or delete.
   - Anyone without access gets a 404, so document links can't be probed.
-- **Import:** `.docx`, `.md`/`.markdown` and `.txt`, up to 4 MB, each becomes a new document.
+- **Import:** `.docx`, `.md`/`.markdown` and `.txt` files up to 4 MB, each becomes a new document. A single document holds about 1 MB of text, so a larger text file is refused with a clear message.
   - Formatting, lists and links come across.
   - Images are skipped and tables become plain paragraphs, and the app tells you what it changed.
 - **Safe concurrent edits:** if two people save over each other, the later save is rejected with a clear notice instead of silently overwriting.
 
 ## Run it locally
 
-Requires **Node.js 22.12 or newer**. There's no Docker, database server or account to set up: locally the app uses PGlite, an embedded Postgres, stored in `.data/`.
+Requires **Node.js 22.12 or newer** (developed and tested on Node 26). There's no Docker, database server or account to set up: locally the app uses PGlite, an embedded Postgres, stored in `.data/`.
 
 ```bash
 npm install
@@ -67,7 +67,7 @@ To start again with a clean database, stop the server and delete `.data/`.
 ./check
 ```
 
-`./check` runs ESLint, the TypeScript check and the unit and integration tests (Vitest, against a real Postgres via PGlite). The pre-push hook runs the same command.
+`./check` runs ESLint, the TypeScript check and the unit and integration tests (Vitest, against a real Postgres via PGlite). `npm install` points git at the repo's hooks, so a pre-push hook runs the same command.
 
 ```bash
 ./check --full

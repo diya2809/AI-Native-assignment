@@ -39,7 +39,7 @@ I built DocFlow AI-first, but I kept the decisions and the definition of "done" 
 ## What I changed or rejected
 
 - **Rejected a much heavier stack.** One AI suggestion was to rebuild on ECS Fargate + RDS + a Hocuspocus WebSocket server + CDK, for real-time co-editing. I said no:
-  - It roughly means $40–70/month of always-on infrastructure, versus free.
+  - It means an always-on load balancer, container service and database, versus a free serverless setup.
   - Co-editing is an optional stretch item in the brief.
   - The brief explicitly rewards focus over an overextended build.
 - **Rejected the first hosting suggestion** (Vercel + Neon). I wanted one platform for hosting, database and secrets, with no database password to manage, so I chose AWS Amplify.

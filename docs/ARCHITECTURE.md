@@ -44,7 +44,7 @@ Dashboard (server component) ─────────────────
   - Login takes the same time for unknown emails and limits repeated failures per email.
   - Writes refuse cross-site requests (`Sec-Fetch-Site`), and JSON bodies must be `application/json` and under about 1 MB.
 - **Data layer.** Postgres everywhere: AWS Amplify's managed Postgres in production, and PGlite (Postgres in WASM) locally and in tests. Anyone can run the app with `npm install && npm run dev`, and tests exercise the same SQL that ships. The schema is plain SQL migrations, applied by Amplify on deploy and by a small migrator locally. Tables have row-level security on with no policies, so the platform's Data API exposes nothing; only the server reaches the data.
-- **Deployment.** AWS Amplify Gen 3 provides the managed firewall, Postgres with short-lived IAM credentials (no database password anywhere) and secrets for the session key. A daily GitHub Actions ping keeps the free-plan backend from pausing after 7 idle days.
+- **Deployment.** AWS Amplify Gen 3 provides the managed firewall, Postgres with short-lived IAM credentials (no database password anywhere) and secrets for the session key. Amplify's free plan pauses a backend that hasn't been used for 7 days, so a daily GitHub Actions ping keeps it awake.
 
 ## What I deliberately left out
 

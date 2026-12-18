@@ -41,7 +41,7 @@ Local setup needs only Node.js 22.12+: `npm install`, then `npm run dev`. No dat
 
 - **Documents:** create, rename, edit, autosave, reopen after refresh with formatting intact, and delete (owner only).
 - **Rich text:** headings H1 to H3, bold, italic, underline, strikethrough, bulleted and numbered lists, quotes, links, undo and redo.
-- **File import:** `.docx`, `.md` and `.txt` up to 4 MB, each becoming a new editable document. Anything that couldn't be imported is listed.
+- **File import:** `.docx`, `.md` and `.txt` up to 4 MB (about 1 MB of text per document), each becoming a new editable document. Anything that couldn't be imported is listed.
 - **Sharing:**
   - Owner, editor and viewer roles, with the owner able to add, change and remove people.
   - **My documents** and **Shared with me** are separate on the dashboard.
